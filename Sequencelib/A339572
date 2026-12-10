@@ -1,0 +1,40 @@
+import Mathlib
+
+-- A000071: Fibonacci(n + 1) - 1
+def A000071 (n : ℕ) : ℕ :=
+  Nat.fib (n + 1) - 1
+
+-- A001610:
+-- b(0) = 0
+-- b(1) = 2
+-- b(n+2) = b(n+1) + b(n) + 1
+def A001610 : ℕ → ℕ
+  | 0 => 0
+  | 1 => 2
+  | n + 2 => A001610 (n + 1) + A001610 n + 1
+
+-- The sequence a(n)
+def a (n : ℕ) : ℕ :=
+  if n % 2 = 0 then
+    A000071 (n / 2 + 1)
+  else
+    A001610 ((n - 1) / 2)
+
+-- Even case
+theorem a_even (n : ℕ) (h : n % 2 = 0) :
+    a n = A000071 (n / 2 + 1) := by
+  simp [a, h]
+
+-- Odd case
+theorem a_odd (n : ℕ) (h : n % 2 = 1) :
+    a n = A001610 ((n - 1) / 2) := by
+  simp [a, h]
+
+-- Complete formula
+theorem a_formula (n : ℕ) :
+    a n =
+      if n % 2 = 0 then
+        A000071 (n / 2 + 1)
+      else
+        A001610 ((n - 1) / 2) := by
+  rfl
