@@ -1,0 +1,58 @@
+import Mathlib
+
+-- Check whether x is a nonzero perfect square
+def IsNonzeroSquare (x : ℕ) : Bool :=
+  decide (0 < x) &&
+  decide (Nat.sqrt x * Nat.sqrt x = x)
+
+-- Valid smaller parts of a partition
+def validParts (n : ℕ) : Finset ℕ :=
+  (Finset.range (n + 1)).filter
+    (fun x =>
+      0 < x ∧
+      x ≤ n - x ∧
+      IsNonzeroSquare x = true)
+
+-- Count the partitions
+def a (n : ℕ) : ℕ :=
+  (validParts n).card
+
+-- Characterization of valid parts
+theorem validParts_iff (n x : ℕ) :
+    x ∈ validParts n ↔
+      x ≤ n ∧
+      0 < x ∧
+      x ≤ n - x ∧
+      IsNonzeroSquare x = true := by
+  simp [validParts]
+
+-- Every valid part is a nonzero square
+theorem validParts_is_square (n x : ℕ)
+    (h : x ∈ validParts n) :
+    IsNonzeroSquare x = true := by
+  exact ((validParts_iff n x).mp h).2.2.2
+
+-- The smaller part cannot exceed half of n
+theorem validParts_smaller (n x : ℕ)
+    (h : x ∈ validParts n) :
+    2 * x ≤ n := by
+  rcases (validParts_iff n x).mp h with
+    ⟨_, _, hsmall, _⟩
+  omega
+
+-- The number of partitions is nonnegative
+theorem a_nonnegative (n : ℕ) :
+    0 ≤ a n := by
+  omega
+
+-- Example 1
+example : a 8 = 2 := by
+  native_decide
+
+-- Example 2
+example : a 10 = 2 := by
+  native_decide
+
+-- Example 3
+example : a 20 = 3 := by
+  native_decide
